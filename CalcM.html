@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcM</title>
+<style>
+:root{color-scheme:dark;--case:#252a2c;--case2:#171c1e;--key:#3b4244;--keytop:#4a5254;--green:#a8d8a0;--orange:#e5a04d}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:transparent;font-family:Arial, sans-serif;color:#f4f6f3}
+body{display:flex;justify-content:center;align-items:flex-start;padding:12px}
+.calculator{width:min(100%,680px);display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:18px;padding:18px;border-radius:25px;background:linear-gradient(145deg,#343b3d,var(--case) 48%,var(--case2));border:1px solid #50595a;box-shadow:inset 0 2px 2px #ffffff12,0 18px 40px #0005}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.topline{display:flex;justify-content:space-between;align-items:center;color:#c4ceca;font-size:12px;letter-spacing:1.6px}
+.logo{font-weight:800;font-size:19px;letter-spacing:1px;color:#f3f5f2}
+.logo span{color:var(--green)}
+.solar{height:19px;width:76px;border-radius:3px;background:repeating-linear-gradient(90deg,#263b3a 0 12px,#52645d 13px 14px);border:1px solid #65716c}
+.screen{min-height:112px;padding:13px 16px;border-radius:11px;background:linear-gradient(145deg,#b9d2a9,#8fae82);border:5px solid #171d1c;box-shadow:inset 0 3px 9px #263d2933;color:#203126;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.screen-label{font-size:10px;letter-spacing:1.5px;opacity:.7}
+.expression{font:16px 'Courier New',monospace;min-height:20px;white-space:nowrap;overflow:hidden;text-align:right}
+.display{font: bold 34px 'Courier New',monospace;text-align:right;white-space:nowrap;overflow:hidden}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+button{border:0;color:#f4f5f3;cursor:pointer;font-size:17px;font-weight:650;height:56px;border-radius:10px;background:linear-gradient(180deg,var(--keytop),var(--key));box-shadow:0 4px 0 #111719,0 5px 8px #0004,inset 0 1px #ffffff20;transition:transform .08s,filter .12s;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #111719,inset 0 1px #ffffff20}
+button:hover{filter:brightness(1.13)}
+button.fn{font-size:14px;color:#d5e0d9;background:linear-gradient(180deg,#56605e,#3c4543)}
+button.op{background:linear-gradient(180deg,#d49a55,#a96b2d);color:#fff}
+button.equal{background:linear-gradient(180deg,#8fc48c,#4d8b58);color:#102516}
+button.wide{grid-column:span 2}
+.side{display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.sidehead{font-size:11px;color:#aebbb5;letter-spacing:1.5px;text-transform:uppercase}
+.science{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.science button{height:48px;font-size:14px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tools button{height:44px;font-size:13px}
+.mode{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-radius:10px;background:#11171880;color:#cbd4cf;font-size:12px}
+.mode button{height:30px;padding:0 12px;font-size:12px;color:#17311e;background:var(--green);box-shadow:none}
+.hint{font-size:10px;line-height:1.5;color:#9ba7a1;text-align:center}
+@media(max-width:560px){.calculator{grid-template-columns:1fr;width:100%;max-width:390px}.side{gap:10px}.science{grid-template-columns:repeat(4,1fr)}.science button{font-size:12px;height:42px}.tools{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<main class="calculator" aria-label="CalcM calculator">
+<section class="left">
+  <div class="topline"><div class="logo">Calc<span>M</span></div><div class="solar" aria-hidden="true"></div><span>CM-01</span></div>
+  <div class="screen">
+    <div class="screen-label">CALCM • DISPLAY</div>
+    <div class="expression" id="expression">&nbsp;</div>
+    <div class="display" id="display">0</div>
+  </div>
+  <div class="keys">
+    <button class="fn" data-action="clear">AC</button><button class="fn" data-action="delete">DEL</button><button class="fn" data-value="%">%</button><button class="op" data-value="÷">÷</button>
+    <button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="op" data-value="×">×</button>
+    <button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="op" data-value="−">−</button>
+    <button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="op" data-value="+">+</button>
+    <button class="wide" data-value="0">0</button><button data-value=".">.</button><button class="equal" data-action="equals">=</button>
+  </div>
+</section>
+<aside class="side">
+  <div>
+    <div class="sidehead">Scientific functions</div>
+    <div class="science" style="margin-top:10px">
+      <button class="fn" data-action="sin">sin</button><button class="fn" data-action="cos">cos</button>
+      <button class="fn" data-action="tan">tan</button><button class="fn" data-action="sqrt">√x</button>
+      <button class="fn" data-action="square">x²</button><button class="fn" data-action="reciprocal">1/x</button>
+      <button class="fn" data-action="log">log</button><button class="fn" data-action="ln">ln</button>
+    </div>
+  </div>
+  <div>
+    <div class="sidehead">Quick tools</div>
+    <div class="tools" style="margin-top:10px">
+      <button class="fn" data-action="sign">±</button><button class="fn" data-action="copy">Copy</button>
+    </div>
+  </div>
+  <div class="mode"><span>ANGLE MODE</span><button id="angleMode">DEG</button></div>
+  <div class="hint">CalcM · Smart Calculator<br>Keyboard: 0–9, + − * /, Enter, Backspace, Esc</div>
+</aside>
+</main>
+<script>
+const display=document.getElementById('display'), expression=document.getElementById('expression'), angleMode=document.getElementById('angleMode');
+let current='0', previous='', operator='', fresh=false, degrees=true;
+function render(){display.textContent=current;expression.textContent=previous?previous+' '+operator:'';}
+function input(v){
+ if('0123456789'.includes(v)){if(fresh||current==='0'){current=v;fresh=false}else if(current.length<16)current+=v;}
+ else if(v==='.'){if(fresh){current='0.';fresh=false}else if(!current.includes('.'))current+='.';}
+ else if(v==='%'){current=String(Number(current)/100);fresh=true;}
+ else {if(operator&&!fresh)calculate();previous=current;operator=v;fresh=true;}
+ render();
+}
+function calculate(){
+ if(!operator)return;
+ const a=Number(previous),b=Number(current);let r;
+ if(operator==='+')r=a+b;else if(operator==='−')r=a-b;else if(operator==='×')r=a*b;else if(operator==='÷')r=b===0?NaN:a/b;
+ expression.textContent=previous+' '+operator+' '+current+' =';current=Number.isFinite(r)?String(Number(r.toPrecision(12))):'Error';previous='';operator='';fresh=true;display.textContent=current;
+}
+function scientific(action){
+ const n=Number(current);let r;
+ const angle=degrees?Math.PI/180:1;
+ switch(action){case'sin':r=Math.sin(n*angle);break;case'cos':r=Math.cos(n*angle);break;case'tan':r=Math.tan(n*angle);break;case'sqrt':r=Math.sqrt(n);break;case'square':r=n*n;break;case'reciprocal':r=1/n;break;case'log':r=Math.log10(n);break;case'ln':r=Math.log(n);break;case'sign':r=-n;break;}
+ current=Number.isFinite(r)?String(Number(r.toPrecision(12))):'Error';fresh=true;render();
+}
+function clear(){current='0';previous='';operator='';fresh=false;expression.textContent='&nbsp;';render();}
+function del(){if(fresh)return;current=current.length>1?current.slice(0,-1):'0';render();}
+document.querySelectorAll('button[data-value],button[data-action]').forEach(b=>b.addEventListener('click',()=>{
+ if(b.dataset.value)input(b.dataset.value);
+ else {const a=b.dataset.action;if(a==='clear')clear();else if(a==='delete')del();else if(a==='equals')calculate();else if(a==='copy')navigator.clipboard?.writeText(current).catch(()=>{});else scientific(a);}
+}));
+angleMode.addEventListener('click',()=>{degrees=!degrees;angleMode.textContent=degrees?'DEG':'RAD';});
+document.addEventListener('keydown',e=>{
+ if(/^[0-9.]$/.test(e.key))input(e.key);
+ else if(e.key==='+')input('+');else if(e.key==='-')input('−');else if(e.key==='*')input('×');else if(e.key==='/'){e.preventDefault();input('÷');}
+ else if(e.key==='Enter'||e.key==='=')calculate();else if(e.key==='Backspace')del();else if(e.key==='Escape')clear();
+});
+render();
+</script>
+</body>
+</html>
